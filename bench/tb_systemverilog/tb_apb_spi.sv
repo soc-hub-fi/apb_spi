@@ -26,9 +26,7 @@ module tb_apb_spi #() ();
     logic   unused_out, unused_in;
     logic [7:0] cmd_num [0:6] = '{0, 8, 55, 41, 58, 17, 24};
     logic[127:0] mosi_val;
-    (* keep *)
     logic [127:0] counter= 0;
-    (* keep *)
     logic spi_clk, mosi, miso, csn;
     logic DUT_sd_out;
     logic out_en;
@@ -87,16 +85,15 @@ module tb_apb_spi #() ();
         $dumpvars(0, i_dut);
         $display("\n\t###TESTING###");
         #50us;
-        fork
+            fork
+            i_sd_card.insert_card();
             i_vip.init();
-            i_sd_card.powerup();
-        join
+            join_any
+        
         /*INIT PHASES*/
         for(int i = 0; i< 5; i++) begin
             fork
-                i_sd_card.miso_generate();
-                i_sd_card.detect_CMD_and_CRC();
-                i_vip.CMD(cmd_num[5]);
+            i_vip.CMD(cmd_num[i]);
             join
             
             //if the cmd executed is ACMD41 and card responded busy, loop back to cmd55
@@ -110,25 +107,18 @@ module tb_apb_spi #() ();
         /* READ/WRITE TESTS */
         for (int i = 0; i < RW_test_amount; i++)begin
                 //CMD24 write random data to the image
-                fork
                     $display("TEST %0d: WRITE RANDOM DATA",i);
-                    i_sd_card.miso_generate();
-                    i_sd_card.detect_CMD_and_CRC();
                     i_vip.CMD(cmd_num[6]);
-                join
+                
 
                 //CMD17 read if the written random data was stored correctly
-                fork
                     $display("TEST %0d: READ RANDOM DATA",i);
-                    i_sd_card.miso_generate();
-                    i_sd_card.detect_CMD_and_CRC();
                     i_vip.CMD(cmd_num[5]);
-                join
-
+                
         end
 
         //END SIMULATION
-        $finish(0);
+        $finish(2);
 
     end
 

@@ -5,3 +5,6 @@ obj_dir
 *.vcd
 *.gtkw
 *.img
+bench/questa/*
+!bench/questa/Makefile
+!bench/questa/run.do

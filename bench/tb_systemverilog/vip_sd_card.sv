@@ -75,7 +75,7 @@ module vip_sd_card #(
     logic miso_line;
     logic [39:0] tx;
     // flag to test how driver handles when card is not immediattely ready after acmd41
-    bit acmd_loop = 0;
+    bit acmd_loop = 0; // 1 = OFF 0 = ON
     // counter for testing whether driver gets stuck looping ACMD41
     logic[3:0] forever_loop = 0;
 
@@ -93,7 +93,7 @@ module vip_sd_card #(
             fork
                 detect_CMD_and_CRC();
                 miso_generate();
-            join   
+            join
         end
     endtask
 
@@ -199,6 +199,7 @@ module vip_sd_card #(
                 $display("SD-CARD: START BLOCK READ!\n");
 
                 //Send token
+                send_byte(8'h00);
                 send_byte(8'hFE);
                 $display("SD-CARD: TOKEN SENT!\n");
                 //Read image
@@ -267,10 +268,10 @@ module vip_sd_card #(
                         if (rx_cmd.cmd ==  SD_CMDS[3].cmd) begin
                             // ACMD41 check off the list
                             init_cmd_checklist[3] = 1;
-                            
+
                         end
                         if (rx_cmd.cmd ==  SD_CMDS[2].cmd) begin
-                           
+
                             // ACMD55 check off the list
                             init_cmd_checklist[2] = 1;
                         end
